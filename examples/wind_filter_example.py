@@ -53,7 +53,7 @@ def auto_system_identification(mass, body_vel, abs_acceleration, plot=False):
         Fitted drag coefficients for a quadratic drag model.
     """
     def parabola(x, A):
-        return A*(x**2)
+        return -A*(x**2)
     
     # The main assumption is that the only other forces acting on the vehicle are drag. 
     # We assume the only source of drag is parastic drag, of the form: F_D = -c_D*|V|*V
@@ -102,7 +102,7 @@ calibration_traj = MinSnap(points, v_avg=1)
 """
 Run the Monte Carlo simulations
 """
-num_trials = 50
+num_trials = 1
 
 # Filter parameters: process noise and initial covariance
 Q = 0.1*np.diag(np.concatenate([0.5*np.ones(3),
@@ -191,8 +191,9 @@ for i in range(num_trials):
     abs_accel = np.abs(accel)
 
     # Fit aero parameters
-    (fit_c_Dx, fit_c_Dy, fit_c_Dz) = auto_system_identification(trial_params['mass'], body_vel, abs_accel, plot=False)
+    (fit_c_Dx, fit_c_Dy, fit_c_Dz) = auto_system_identification(trial_params['mass'], body_vel, abs_accel, plot=True)
     print("Fitted aero parameters.")
+    print("C_Dx={}, C_Dy={}, C_Dz={}.".format(fit_c_Dx, fit_c_Dy, fit_c_Dz))
 
     """
     Set up the estimators. There is an EKF and UKF. You can choose 
